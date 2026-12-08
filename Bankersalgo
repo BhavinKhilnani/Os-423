@@ -1,0 +1,49 @@
+# Create file
+cat > bankers.c << 'EOF'
+#include <stdio.h>
+
+int main() {
+    int alloc[5][3]={{0,1,0},{2,0,0},{3,0,2},{2,1,1},{0,0,2}};
+    int max[5][3]={{7,5,3},{3,2,2},{9,0,2},{4,2,2},{5,3,3}};
+    int avail[3]={3,3,2};
+    int need[5][3], finish[5]={0}, safe[5], count=0;
+
+    for(int i=0;i<5;i++)
+        for(int j=0;j<3;j++)
+            need[i][j]=max[i][j]-alloc[i][j];
+
+    while(count<5) {
+        int found=0;
+        for(int i=0;i<5;i++) {
+            if(!finish[i] && need[i][0]<=avail[0] &&
+               need[i][1]<=avail[1] && need[i][2]<=avail[2]) {
+                for(int j=0;j<3;j++)
+                    avail[j]+=alloc[i][j];
+                safe[count++]=i;
+                finish[i]=1;
+                found=1;
+            }
+        }
+        if(!found) break;
+    }
+
+    printf("Need Matrix:\n");
+    for(int i=0;i<5;i++) {
+        for(int j=0;j<3;j++) printf("%d ",need[i][j]);
+        printf("\n");
+    }
+
+    if(count==5) {
+        printf("System is SAFE\nSafe Sequence: ");
+        for(int i=0;i<5;i++) printf("P%d ",safe[i]);
+    } else printf("System is NOT SAFE\n");
+
+    return 0;
+}
+EOF
+
+# Compile
+gcc bankers.c -o bankers
+
+# Execute
+./bankers

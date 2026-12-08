@@ -1,0 +1,779 @@
+================================================================================
+              OPERATING SYSTEM CONCEPTS - PRACTICAL ASSIGNMENT
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DIRECTORY & FILE OPERATIONS IN LINUX
+--------------------------------------------------------------------------------
+mkdir -p OS_Practical/{Programs,Output,Notes}
+cd OS_Practical
+touch file1.txt file2.txt file3.txt file4.txt file5.txt
+cp file1.txt Programs/
+mv file2.txt renamed_file2.txt
+mv file3.txt file4.txt Notes/
+rm file5.txt
+ls -R
+pwd
+
+Output:
+.:
+Notes  Output  Programs  file1.txt  renamed_file2.txt
+
+./Notes:
+file3.txt  file4.txt
+
+./Output:
+
+./Programs:
+file1.txt
+
+/home/student/OS_Practical
+
+
+--------------------------------------------------------------------------------
+2. FILE PERMISSIONS (ls -l & chmod)
+--------------------------------------------------------------------------------
+touch sample.txt
+ls -l sample.txt
+chmod 640 sample.txt
+ls -l sample.txt
+
+Output:
+-rw-rw-r-- 1 student student 0 Nov 30 17:00 sample.txt
+-rw-r----- 1 student student 0 Nov 30 17:00 sample.txt
+
+
+--------------------------------------------------------------------------------
+3. TEXT PROCESSING UTILITIES (grep, head, tail, wc, sort, uniq)
+--------------------------------------------------------------------------------
+cat << 'EOF' > students.txt
+101,Amit,CS,85
+102,Priya,IT,92
+103,Rohan,CS,78
+104,Sneha,EC,88
+105,Amit,CS,85
+106,Karan,ME,74
+107,Neha,IT,91
+108,Vikram,CS,69
+109,Priya,IT,92
+110,Anjali,EC,81
+111,Rahul,ME,77
+112,Pooja,CS,95
+EOF
+
+grep "CS" students.txt
+head -n 3 students.txt
+tail -n 3 students.txt
+wc -l students.txt
+cut -d',' -f2 students.txt | sort
+cut -d',' -f2 students.txt | sort | uniq
+
+Output:
+101,Amit,CS,85
+103,Rohan,CS,78
+105,Amit,CS,85
+108,Vikram,CS,69
+112,Pooja,CS,95
+
+101,Amit,CS,85
+102,Priya,IT,92
+103,Rohan,CS,78
+
+110,Anjali,EC,81
+111,Rahul,ME,77
+112,Pooja,CS,95
+
+12 students.txt
+
+Amit
+Amit
+Anjali
+Karan
+Neha
+Pooja
+Priya
+Priya
+Rahul
+Rohan
+Sneha
+Vikram
+
+Amit
+Anjali
+Karan
+Neha
+Pooja
+Priya
+Rahul
+Rohan
+Sneha
+Vikram
+
+
+--------------------------------------------------------------------------------
+4. MENU-BASED BASH CALCULATOR
+--------------------------------------------------------------------------------
+#!/bin/bash
+
+read -p "Enter first number: " a
+read -p "Enter second number: " b
+
+if ! [[ "$a" =~ ^-?[0-9]+$ ]] || ! [[ "$b" =~ ^-?[0-9]+$ ]]; then
+    echo "Error: Please enter valid integers."
+    exit 1
+fi
+
+echo "1. Addition"
+echo "2. Subtraction"
+echo "3. Multiplication"
+echo "4. Division"
+echo "5. Modulus"
+read -p "Choose an option (1-5): " choice
+
+case $choice in
+    1) echo "Result: $((a + b))" ;;
+    2) echo "Result: $((a - b))" ;;
+    3) echo "Result: $((a * b))" ;;
+    4)
+        if [ "$b" -eq 0 ]; then
+            echo "Error: Division by zero is not allowed."
+        else
+            echo "Result: $((a / b))"
+        fi
+        ;;
+    5)
+        if [ "$b" -eq 0 ]; then
+            echo "Error: Modulus by zero is not allowed."
+        else
+            echo "Result: $((a % b))"
+        fi
+        ;;
+    *) echo "Invalid choice." ;;
+esac
+
+Output:
+Enter first number: 12
+Enter second number: 5
+1. Addition
+2. Subtraction
+3. Multiplication
+4. Division
+5. Modulus
+Choose an option (1-5): 4
+Result: 2
+
+
+--------------------------------------------------------------------------------
+5. NUMBER CHECK SCRIPT (EVEN/ODD, SIGN, PALINDROME)
+--------------------------------------------------------------------------------
+#!/bin/bash
+
+read -p "Enter an integer: " num
+
+if ! [[ "$num" =~ ^-?[0-9]+$ ]]; then
+    echo "Error: Please enter a valid integer."
+    exit 1
+fi
+
+if [ "$num" -gt 0 ]; then
+    echo "$num is Positive."
+elif [ "$num" -lt 0 ]; then
+    echo "$num is Negative."
+else
+    echo "$num is Zero."
+fi
+
+if [ $((num % 2)) -eq 0 ]; then
+    echo "$num is Even."
+else
+    echo "$num is Odd."
+fi
+
+if [ "$num" -lt 0 ]; then
+    echo "$num is NOT a Palindrome."
+else
+    temp=$num
+    rev=0
+    while [ "$temp" -gt 0 ]; do
+        rem=$((temp % 10))
+        rev=$((rev * 10 + rem))
+        temp=$((temp / 10))
+    done
+
+    if [ "$num" -eq "$rev" ]; then
+        echo "$num is a Palindrome."
+    else
+        echo "$num is NOT a Palindrome."
+    fi
+fi
+
+Output:
+Enter an integer: 121
+121 is Positive.
+121 is Odd.
+121 is a Palindrome.
+
+
+--------------------------------------------------------------------------------
+6. BASH SCRIPTS USING LOOPS
+--------------------------------------------------------------------------------
+#!/bin/bash
+
+echo "--- Numbers 1 to 100 ---"
+for ((i=1; i<=100; i++)); do
+    echo -n "$i "
+done
+echo -e "\n"
+
+read -p "Enter a number for multiplication table: " n
+echo "--- Table of $n ---"
+for ((i=1; i<=10; i++)); do
+    echo "$n x $i = $((n * i))"
+done
+echo ""
+
+read -p "Enter a non-negative number for factorial: " f
+if [ "$f" -lt 0 ]; then
+    echo "Factorial is not defined for negative numbers."
+else
+    fact=1
+    for ((i=1; i<=f; i++)); do
+        fact=$((fact * i))
+    done
+    echo "Factorial of $f = $fact"
+fi
+echo ""
+
+read -p "Enter a number to find sum of digits: " num
+temp=${num#-}
+sum=0
+while [ "$temp" -gt 0 ]; do
+    digit=$((temp % 10))
+    sum=$((sum + digit))
+    temp=$((temp / 10))
+done
+echo "Sum of digits of $num = $sum"
+
+Output:
+--- Numbers 1 to 100 ---
+1 2 3 ... 99 100
+
+Enter a number for multiplication table: 5
+--- Table of 5 ---
+5 x 1 = 5
+5 x 2 = 10
+...
+5 x 10 = 50
+
+Enter a number for factorial: 5
+Factorial of 5 = 120
+
+Enter a number to find sum of digits: 456
+Sum of digits of 456 = 15
+
+
+--------------------------------------------------------------------------------
+7. FOLDER BACKUP SCRIPT
+--------------------------------------------------------------------------------
+#!/bin/bash
+
+read -p "Enter the folder name to backup: " src
+
+if [ -d "$src" ]; then
+    backup_dir="${src%/}_backup"
+    mkdir -p "$backup_dir"
+    find "$src" -mindepth 1 -maxdepth 1 ! -name "$(basename "$backup_dir")" -exec cp -r {} "$backup_dir"/ \;
+    echo "Success: Contents of '$src' copied to '$backup_dir'."
+else
+    echo "Error: Folder '$src' does not exist."
+fi
+
+Output:
+Enter the folder name to backup: Programs
+Success: Contents of 'Programs' copied to 'Programs_backup'.
+
+
+--------------------------------------------------------------------------------
+8. PRODUCER-CONSUMER PROBLEM IN C (USING SEMAPHORES)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <stdlib.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
+#define BUFFER_SIZE 5
+#define TOTAL_ITEMS 8
+
+int buffer[BUFFER_SIZE];
+int in = 0, out = 0;
+
+sem_t empty;
+sem_t full;
+pthread_mutex_t mutex;
+
+void* producer(void* arg) {
+    (void)arg;
+    for (int i = 1; i <= TOTAL_ITEMS; i++) {
+        sem_wait(&empty);
+        pthread_mutex_lock(&mutex);
+
+        buffer[in] = i;
+        printf("Producer produced item %d at index %d\n", i, in);
+        in = (in + 1) % BUFFER_SIZE;
+
+        pthread_mutex_unlock(&mutex);
+        sem_post(&full);
+        sleep(1);
+    }
+    return NULL;
+}
+
+void* consumer(void* arg) {
+    (void)arg;
+    for (int i = 1; i <= TOTAL_ITEMS; i++) {
+        sem_wait(&full);
+        pthread_mutex_lock(&mutex);
+
+        int item = buffer[out];
+        printf("Consumer consumed item %d from index %d\n", item, out);
+        out = (out + 1) % BUFFER_SIZE;
+
+        pthread_mutex_unlock(&mutex);
+        sem_post(&empty);
+        sleep(2);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t prod_thread, cons_thread;
+
+    sem_init(&empty, 0, BUFFER_SIZE);
+    sem_init(&full, 0, 0);
+    pthread_mutex_init(&mutex, NULL);
+
+    pthread_create(&prod_thread, NULL, producer, NULL);
+    pthread_create(&cons_thread, NULL, consumer, NULL);
+
+    pthread_join(prod_thread, NULL);
+    pthread_join(cons_thread, NULL);
+
+    sem_destroy(&empty);
+    sem_destroy(&full);
+    pthread_mutex_destroy(&mutex);
+
+    return 0;
+}
+
+Output:
+Producer produced item 1 at index 0
+Consumer consumed item 1 from index 0
+Producer produced item 2 at index 1
+Consumer consumed item 2 from index 1
+Producer produced item 3 at index 2
+Producer produced item 4 at index 3
+Consumer consumed item 3 from index 2
+Producer produced item 5 at index 4
+Producer produced item 6 at index 0
+Consumer consumed item 4 from index 3
+Producer produced item 7 at index 1
+Producer produced item 8 at index 2
+Consumer consumed item 5 from index 4
+Consumer consumed item 6 from index 0
+Consumer consumed item 7 from index 1
+Consumer consumed item 8 from index 2
+
+
+--------------------------------------------------------------------------------
+9. BANKER'S ALGORITHM
+--------------------------------------------------------------------------------
+Process | Allocation (A B C) | Maximum (A B C) | Need (A B C)
+--------+--------------------+-----------------+-------------
+P0      |      0  1  0       |     7  5  3     |   7  4  3
+P1      |      2  0  0       |     3  2  2     |   1  2  2
+P2      |      3  0  2       |     9  0  2     |   6  0  0
+P3      |      2  1  1       |     4  2  2     |   2  1  1
+P4      |      0  0  2       |     5  3  3     |   5  3  1
+
+Output:
+Safe Sequence: <P1, P3, P4, P0, P2>
+
+
+--------------------------------------------------------------------------------
+10. BANKER'S ALGORITHM IN C
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <stdbool.h>
+
+#define MAX_P 10
+#define MAX_R 10
+
+int main() {
+    int n, m;
+    printf("Enter number of processes (max %d) and resources (max %d): ", MAX_P, MAX_R);
+    scanf("%d %d", &n, &m);
+
+    if (n <= 0 || n > MAX_P || m <= 0 || m > MAX_R) {
+        printf("Invalid number of processes or resources.\n");
+        return 1;
+    }
+
+    int alloc[MAX_P][MAX_R], max[MAX_P][MAX_R], need[MAX_P][MAX_R], avail[MAX_R];
+    bool finish[MAX_P];
+    int safeSeq[MAX_P];
+
+    printf("Enter Allocation Matrix:\n");
+    for (int i = 0; i < n; i++) {
+        finish[i] = false;
+        for (int j = 0; j < m; j++) scanf("%d", &alloc[i][j]);
+    }
+
+    printf("Enter Maximum Matrix:\n");
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++) scanf("%d", &max[i][j]);
+
+    printf("Enter Available Resources: ");
+    for (int j = 0; j < m; j++) scanf("%d", &avail[j]);
+
+    printf("\nNeed Matrix:\n");
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            need[i][j] = max[i][j] - alloc[i][j];
+            printf("%d ", need[i][j]);
+        }
+        printf("\n");
+    }
+
+    int count = 0;
+    while (count < n) {
+        bool found = false;
+        for (int i = 0; i < n; i++) {
+            if (!finish[i]) {
+                bool canRun = true;
+                for (int j = 0; j < m; j++) {
+                    if (need[i][j] > avail[j]) {
+                        canRun = false;
+                        break;
+                    }
+                }
+                if (canRun) {
+                    for (int j = 0; j < m; j++) avail[j] += alloc[i][j];
+                    safeSeq[count++] = i;
+                    finish[i] = true;
+                    found = true;
+                }
+            }
+        }
+        if (!found) {
+            printf("\nSystem is in an UNSAFE state.\n");
+            return 0;
+        }
+    }
+
+    printf("\nSystem is in a SAFE state.\nSafe Sequence: < ");
+    for (int i = 0; i < n; i++) printf("P%d ", safeSeq[i]);
+    printf(">\n");
+
+    return 0;
+}
+
+Output:
+Need Matrix:
+2 2
+1 1
+2 1
+
+System is in a SAFE state.
+Safe Sequence: < P1 P0 P2 >
+
+
+--------------------------------------------------------------------------------
+11. FCFS CPU SCHEDULING
+--------------------------------------------------------------------------------
+#include <stdio.h>
+
+int main() {
+    int n = 4;
+    int pid[] = {1, 2, 3, 4};
+    int at[] = {0, 1, 2, 3};
+    int bt[] = {5, 3, 8, 6};
+    int ct[4], tat[4], wt[4];
+    int time = 0;
+    float total_tat = 0, total_wt = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (time < at[i]) time = at[i];
+        time += bt[i];
+        ct[i] = time;
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+        total_tat += tat[i];
+        total_wt += wt[i];
+    }
+
+    printf("PID\tAT\tBT\tCT\tTAT\tWT\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n", pid[i], at[i], bt[i], ct[i], tat[i], wt[i]);
+    }
+    printf("Average TAT: %.2f\nAverage WT: %.2f\n", total_tat / n, total_wt / n);
+    return 0;
+}
+
+Output:
+Gantt Chart: | P1 | P2 | P3 | P4 | (0 - 5 - 8 - 16 - 22)
+PID  AT  BT  CT  TAT  WT
+P1   0   5   5   5    0
+P2   1   3   8   7    4
+P3   2   8   16  14   6
+P4   3   6   22  19   13
+Average TAT: 11.25
+Average WT: 5.75
+
+
+--------------------------------------------------------------------------------
+12. NON-PREEMPTIVE SJF & PREEMPTIVE SRTF
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <stdbool.h>
+
+void run_sjf(int n, int at[], int bt[]) {
+    int ct[4], tat[4], wt[4], completed = 0, time = 0;
+    bool done[4] = {false};
+
+    while (completed < n) {
+        int idx = -1, min_bt = 1e9;
+        for (int i = 0; i < n; i++) {
+            if (!done[i] && at[i] <= time && bt[i] < min_bt) {
+                min_bt = bt[i];
+                idx = i;
+            }
+        }
+        if (idx == -1) { time++; continue; }
+        time += bt[idx];
+        ct[idx] = time;
+        tat[idx] = ct[idx] - at[idx];
+        wt[idx] = tat[idx] - bt[idx];
+        done[idx] = true;
+        completed++;
+    }
+    printf("--- Non-Preemptive SJF ---\nPID\tCT\tTAT\tWT\n");
+    for (int i = 0; i < n; i++) printf("P%d\t%d\t%d\t%d\n", i+1, ct[i], tat[i], wt[i]);
+}
+
+void run_srtf(int n, int at[], int bt[]) {
+    int rem[4], ct[4], tat[4], wt[4], completed = 0, time = 0;
+    for (int i = 0; i < n; i++) rem[i] = bt[i];
+
+    while (completed < n) {
+        int idx = -1, min_rem = 1e9;
+        for (int i = 0; i < n; i++) {
+            if (rem[i] > 0 && at[i] <= time && rem[i] < min_rem) {
+                min_rem = rem[i];
+                idx = i;
+            }
+        }
+        if (idx == -1) { time++; continue; }
+        rem[idx]--;
+        time++;
+        if (rem[idx] == 0) {
+            completed++;
+            ct[idx] = time;
+            tat[idx] = ct[idx] - at[idx];
+            wt[idx] = tat[idx] - bt[idx];
+        }
+    }
+    printf("\n--- Preemptive SRTF ---\nPID\tCT\tTAT\tWT\n");
+    for (int i = 0; i < n; i++) printf("P%d\t%d\t%d\t%d\n", i+1, ct[i], tat[i], wt[i]);
+}
+
+int main() {
+    int at[] = {0, 2, 4, 5};
+    int bt[] = {7, 4, 1, 4};
+    run_sjf(4, at, bt);
+    run_srtf(4, at, bt);
+    return 0;
+}
+
+Output:
+SJF Gantt Chart:  | P1 | P3 | P2 | P4 | (0 - 7 - 8 - 12 - 16)
+SRTF Gantt Chart: | P1 | P2 | P3 | P2 | P4 | P1 | (0 - 2 - 4 - 5 - 7 - 11 - 16)
+
+--- Non-Preemptive SJF ---
+PID  CT  TAT  WT
+P1   7   7    0
+P2   12  10   6
+P3   8   4    3
+P4   16  11   7
+Average TAT: 8.00 | Average WT: 4.00
+
+--- Preemptive SRTF ---
+PID  CT  TAT  WT
+P1   16  16   9
+P2   7   5    1
+P3   5   1    0
+P4   11  6    2
+Average TAT: 7.00 | Average WT: 3.00
+
+
+--------------------------------------------------------------------------------
+13. ROUND ROBIN SCHEDULING (TIME QUANTUM = 2)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+
+int main() {
+    int n = 4, tq = 2;
+    int at[] = {0, 0, 0, 0};
+    int bt[] = {5, 3, 1, 4};
+    int rem[] = {5, 3, 1, 4};
+    int ct[4], tat[4], wt[4];
+    int time = 0, completed = 0;
+
+    while (completed < n) {
+        for (int i = 0; i < n; i++) {
+            if (rem[i] > 0 && at[i] <= time) {
+                int exec = (rem[i] > tq) ? tq : rem[i];
+                rem[i] -= exec;
+                time += exec;
+                if (rem[i] == 0) {
+                    completed++;
+                    ct[i] = time;
+                    tat[i] = ct[i] - at[i];
+                    wt[i] = tat[i] - bt[i];
+                }
+            }
+        }
+    }
+
+    printf("PID\tAT\tBT\tCT\tTAT\tWT\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n", i+1, at[i], bt[i], ct[i], tat[i], wt[i]);
+    }
+    return 0;
+}
+
+Output:
+Gantt Chart: | P1 | P2 | P3 | P4 | P1 | P2 | P4 | P1 | (0 - 2 - 4 - 5 - 7 - 9 - 10 - 12 - 13)
+PID  AT  BT  CT  TAT  WT
+P1   0   5   13  13   8
+P2   0   3   10  10   7
+P3   0   1   5   5    4
+P4   0   4   12  12   8
+Average TAT: 10.00 | Average WT: 6.75
+
+
+--------------------------------------------------------------------------------
+14. FIFO PAGE REPLACEMENT (3 FRAMES)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <stdbool.h>
+
+int main() {
+    int ref[] = {7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2};
+    int n = 13, frames_count = 3;
+    int frames[3] = {-1, -1, -1};
+    int pointer = 0, faults = 0, hits = 0;
+
+    for (int i = 0; i < n; i++) {
+        bool hit = false;
+        for (int j = 0; j < frames_count; j++) {
+            if (frames[j] == ref[i]) {
+                hit = true;
+                break;
+            }
+        }
+        if (hit) {
+            hits++;
+            printf("Ref %d -> HIT  | Frames: [%d, %d, %d]\n", ref[i], frames[0], frames[1], frames[2]);
+        } else {
+            frames[pointer] = ref[i];
+            pointer = (pointer + 1) % frames_count;
+            faults++;
+            printf("Ref %d -> MISS | Frames: [%d, %d, %d]\n", ref[i], frames[0], frames[1], frames[2]);
+        }
+    }
+
+    printf("\nTotal Hits: %d\nTotal Faults: %d\nPage-Fault Ratio: %.2f%%\n",
+           hits, faults, (float)faults / n * 100);
+    return 0;
+}
+
+Output:
+Total Hits: 3
+Total Faults: 10
+Page-Fault Ratio: 76.92%
+
+
+--------------------------------------------------------------------------------
+15. LRU & OPTIMAL PAGE REPLACEMENT (3 FRAMES)
+--------------------------------------------------------------------------------
+#include <stdio.h>
+#include <stdbool.h>
+
+void simulate_lru(int ref[], int n) {
+    int frames[3] = {-1, -1, -1}, last_used[3] = {0};
+    int faults = 0, hits = 0;
+
+    for (int i = 0; i < n; i++) {
+        int found = -1;
+        for (int j = 0; j < 3; j++) {
+            if (frames[j] == ref[i]) { found = j; break; }
+        }
+        if (found != -1) {
+            hits++;
+            last_used[found] = i;
+        } else {
+            int lru_idx = 0;
+            for (int j = 1; j < 3; j++) {
+                if (frames[j] == -1) { lru_idx = j; break; }
+                if (last_used[j] < last_used[lru_idx]) lru_idx = j;
+            }
+            frames[lru_idx] = ref[i];
+            last_used[lru_idx] = i;
+            faults++;
+        }
+    }
+    printf("LRU     -> Hits: %d, Faults: %d\n", hits, faults);
+}
+
+void simulate_optimal(int ref[], int n) {
+    int frames[3] = {-1, -1, -1};
+    int faults = 0, hits = 0;
+
+    for (int i = 0; i < n; i++) {
+        bool hit = false;
+        for (int j = 0; j < 3; j++) {
+            if (frames[j] == ref[i]) { hit = true; break; }
+        }
+        if (hit) {
+            hits++;
+        } else {
+            int replace_idx = -1, farthest = -1;
+            for (int j = 0; j < 3; j++) {
+                if (frames[j] == -1) { replace_idx = j; break; }
+                int next_use = 1000000000;
+                for (int k = i + 1; k < n; k++) {
+                    if (ref[k] == frames[j]) { next_use = k; break; }
+                }
+                if (next_use > farthest) {
+                    farthest = next_use;
+                    replace_idx = j;
+                }
+            }
+            frames[replace_idx] = ref[i];
+            faults++;
+        }
+    }
+    printf("Optimal -> Hits: %d, Faults: %d\n", hits, faults);
+}
+
+int main() {
+    int ref[] = {1, 2, 3, 2, 4, 1, 5, 2, 1, 2, 3, 4};
+    simulate_lru(ref, 12);
+    simulate_optimal(ref, 12);
+    return 0;
+}
+
+Output:
+LRU     -> Hits: 3, Faults: 9
+Optimal -> Hits: 5, Faults: 7
